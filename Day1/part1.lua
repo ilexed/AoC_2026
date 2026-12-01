@@ -23,4 +23,4 @@ local function getSolution()
     return (ids[1] * ids[2] * ids[3])
 end
 
-print(getSolution())
+print(getSolution()) --> 11420235
