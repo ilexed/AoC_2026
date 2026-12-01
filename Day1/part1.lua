@@ -6,31 +6,21 @@ end
 
 local function getSolution()
 
-    local t = {}
+    local ids = {}
+    local counts = {}
 
-    for _, ID in ipairs(data) do
-        t[ID] = t[ID] and t[ID] + 1 or 1
+    -- Add all unique ids to ids, and count #id appearances in counts where index = id.
+    for _, id in ipairs(data) do
+        if not counts[id] then table.insert(ids, id) end
+        counts[id] = counts[id] and counts[id] + 1 or 1
     end
 
+    -- Sort the table of ids according to their count
+    table.sort(ids, function(a, b) return counts[a] > counts[b] end) 
 
-    local code1, count1 = nil, 0
-    local code2, count2 = nil, 0
-    local code3, count3 = nil, 0
 
-    for ID, count in pairs(t) do 
-        if count > count1 then
-            code3, count3 = code2, count2
-            code2, count2 = code1, count1
-            code1, count1 = ID, count
-        elseif count > count2 then
-            code3, count3 = code2, count2
-            code2, count2 = ID, count
-        elseif count > count3 then
-            code3, count3 = ID, count
-        end
-    end
-
-    return code1 * code2 * code3
+    -- Return the product of the three ids with the highest count
+    return (ids[1] * ids[2] * ids[3])
 end
 
 print(getSolution())
