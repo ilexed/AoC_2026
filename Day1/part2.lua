@@ -9,17 +9,17 @@ local function getSolution()
     local ids = {}
     local counts = {}
 
-    -- Add all unique ids to ids, and count #id appearances in counts where index = id.
+    -- Add all unique ids to ids, and count #id appearances indexed by id.
     for _, id in ipairs(data) do
         if not counts[id] then table.insert(ids, id) end
         counts[id] = counts[id] and counts[id] + 1 or 1
     end
 
-    -- Sort the table of ids according to their count
+    -- Sort the table of ids, lowest count first.
     table.sort(ids, function(a, b) return counts[a] < counts[b] end) 
 
 
-    -- Return the product of the three ids with the lowest count
+    -- Return the product of the three ids with the lowest count.
     return (ids[1] * ids[2] * ids[3])
 end
 
