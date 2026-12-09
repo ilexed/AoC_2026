@@ -95,15 +95,67 @@ local function getCommonLights(data, light1, light2)
     return common
 end
 
+local function incrementCornerToCenter(data, corner)
+    local current1, current2 = table.unpack(data[corner])
+    assert(current1 and current2, "Ye u fucked it")
+    local commonLights = getCommonLights(data, current1, current2)
+    assert(#commonLights == 2, "idk")
+    local nextLight = commonLights[1] ~= corner and commonLights[1] or commonLights[2]
+
+    return nextLight, current1, current2
+end
+
+local function incrementLightToCenter(data, light, from1, from2)
+    local connected = data[light]
+    assert(#connected == 4, "This is an edge or corner light." .. tostring(#connected))
+
+    for idx, l in ipairs(connected) do
+        if l == from1 or l == from2 then
+            table.remove(connected, idx)
+        end
+    end
+
+    local current1, current2 = table.unpack(connected)
+    local commonLights = getCommonLights(data, current1, current2)
+    assert(#commonLights == 2, "There were " .. #commonLights .. " not the expected 2 " .. current1 .. " " .. current2 .. " " .. light)
+    local newLight = commonLights[1] ~= light and commonLights[1] or commonLights[2] 
+
+    return newLight, current1, current2
+end
 
 local function getSolution(data)
-    local data = setAllConnected(data)
-    local corners = getCorners(data)
+    
+    local c1, c2, c3, c4 = table.unpack(getCorners(data))
+    print(c1, c2, c3, c4)
+    
+    -- Increment so we are no longer at the corners.
+    c1, i1, i2 = incrementCornerToCenter(data, c1)
+    c2, j1, j2 = incrementCornerToCenter(data, c2)
+    c3, k1, k2 = incrementCornerToCenter(data, c3)
+    c4, z1, z2 = incrementCornerToCenter(data, c4)
 
-    for _, corner in ipairs(corners) do
-        local light1, light2 = table.unpack(data[corner])
+    print(c1, c2, c3, c4)
+
+    -- If the lights are 3x3 like exmaple then they will all be the same here:
+    if c1 == c2  and c2 == c3 and c3 == c4 then return c1 end
+
+    while not (c1 == c2  and c2 == c3 and c3 == c4) do
+        c1, i1, i2 = incrementLightToCenter(data, c1, i1, i2)
+        c2, j1, j2 = incrementLightToCenter(data, c2, j1, j2)
+        c3, k1, k2 = incrementLightToCenter(data, c3, k1, k2)
+        c4, z1, z2 = incrementLightToCenter(data, c4, z1, z2)
+        print(c1, c2, c3, c4)
     end
+
+    return c1
+
 end
+
+local data = setAllConnected(data)
+for k,v in ipairs(data[422]) do print(v) end
+
+print(getSolution(data))
+
 
 --[[
 example = setAllConnected(example)
