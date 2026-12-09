@@ -52,32 +52,81 @@ local function isTree(map, row, col)
     return map[row][col] == "#"
 end
 
-local function findAll3Squares(map)
-    local rows = #map
-    local cols = #map[1]
-    assert(rows == cols, "data aint square g")
-    local count = 0
+local function getAllSquareCoordinates(row, col, n)
+    -- Returns a table of tables containing the row and column values for each square of size n relative to a row and col
 
-    local tree = "#"
+    -- No garauntee that coords are in bouunds of the map - check when called.
 
-    local n = 3
+    local res = {}
 
-    -- Check no rotation (rot = 0)
-    local rot = 0
-    for row = 1, rows-(n-1) do
-        for col = 1, cols-(n-1) do
-            if isTree(map, row, col) and isTree(map, row+(n-1), col) and isTree(map, row, col+(n-1)) and isTree(map, row+(n-1), col+(n-1)) then
-                count = count + 1
-            end
-        end
+    -- Firstly with no rotation
+    local topLeft, topRight, bottomLeft, bottomRight = {row, col}, {row, col+(n-1)}, {row+(n-1), col}, {row+(n-1), col+(n-1)}
+    table.insert(res, {topLeft, topRight, bottomLeft, bottomRight})
+
+    for i = 1, n-2 do
+        topLeft = {topLeft[1], topLeft[2] + 1}
+        topRight = {topRight[1] + 1, topRight[2]}
+        bottomLeft = {bottomLeft[1] - 1, bottomLeft[2]}
+        bottomRight = {bottomRight[1], bottomRight[2] - 1}
+        table.insert(res, {topLeft, topRight, bottomLeft, bottomRight})
     end
 
-    -- Check first rotation (rot = 1)
-    rot = 1
-    for row = 1, rows-(n-1) do -- for row = 1, rows-2
-        for col = 1+(rot), cols-(rot) do -- for cols = 1, cols-1
-            if isTree(map, row, col) and isTree(map, row+(n-1), col) and isTree(map, row+(rot), col-(rot)) and isTree(map, row+(rot), col-(rot)) then
-                count = count + 1
+    return res
+end 
+
+local function printCoords(coords)
+    for rot, coords in ipairs(coords) do
+        print("Rotation " .. rot)
+        for _, corner in ipairs(coords) do
+            
+            print(string.join(" ", "ROW:", corner[1], "COL:", corner[2]))
+        end
+        print()
+    end
+end
+
+local function coordsInBounds(map, coords)
+    local mapSize = #map
+    for _, corner in ipairs(coords) do
+        if corner[1] < 1 or corner[1] > mapSize then
+            return false
+        end
+
+        if corner[2] < 1 or corner[2] > mapSize then
+            return false
+        end
+
+    end
+
+    return true
+end
+
+local function isTreeSquare(map, coords)
+    for _, corner in ipairs(coords) do
+        if not isTree(map, corner[1], corner[2]) then return false end
+    end
+    return true
+end
+
+local function getSolution(map)
+    local count = 0
+    local rows = #map
+    local cols = #map[1]
+
+    assert(rows == cols)
+
+
+    -- Actually insanely slow and unoptimized but it works.
+
+    for n = 2, rows do
+        for row = 1, rows-(n-1) do
+            for col = 1, cols-(n-1) do
+                local coordSet = getAllSquareCoordinates(row, col, n)
+                for _, coords in ipairs(coordSet) do
+                    if coordsInBounds(map ,coords) and isTreeSquare(map, coords) then
+                        count = count + 1
+                    end
+                end
             end
         end
     end
@@ -85,47 +134,4 @@ local function findAll3Squares(map)
     return count
 end
 
-local function findAll4Squares(map)
-    local rows = #map
-    local cols = #map[1]
-    assert(rows == cols, "data aint square g")
-    local count = 0
-
-    local tree = "#"
-
-    local n = 4
-
-    -- Check no rotation (rot = 0)
-    local rot = 0
-    for row = 1, rows-(n-1) do
-        for col = 1, cols-(n-1) do
-            if isTree(map, row, col) and isTree(map, row+(n-1), col) and isTree(map, row, col+(n-1)) and isTree(map, row+(n-1), col+(n-1)) then
-                count = count + 1
-            end
-        end
-    end
-
-    -- Check first rotation (rot = 1)
-    rot = 1
-    for row = 1, rows-(n-1) do -- for row = 1, rows-3
-        for col = 1 + rot, cols-(n-1-rot) do -- for row = 2, cols-2
-            if isTree(map, row, col) and isTree(map, row+(n-1), col+(rot)) and isTree(map, row+(n-2), col+(-rot)) and isTree(map, row+(n-3), col+(n-1-rot)) then
-                count = count + 1
-            end
-        end
-    end
-
-    -- Check second rotation (rot = 2)
-    rot = 2
-    for row = 1, rows-(n-1) do -- for row = 1, rows-3
-        for col = 1 + rot, cols-(n-1-rot) do -- for col = 3, cols-1
-            if isTree(map, row, col) and isTree(map, row+(n-1), col+(  )) and isTree(map, row+(n-2), col+(-rot)) and isTree(map, row+(n-3), col+(n-1-rot)) then
-                count = count + 1
-            end
-        end
-    end
-
-    return count
-end
-
-print(findAll4Squares(example4))
+print(getSolution(data)) -- 912
