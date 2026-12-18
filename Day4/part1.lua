@@ -17,3 +17,11 @@ local examples = {
     "?vr???",
 }
 
+local unitSize = 1
+
+local unit = "rgb"
+
+local function isRepeatUnit(unit, barcode)
+    local unitSize = #unit
+
+    while
